@@ -755,16 +755,26 @@ export class Haro {
 			const idx = this.#indexes.get(idxName);
 			if (!idx) continue;
 
+			if (!fn && !rgex) {
+				const lset = idx.get(value);
+				if (lset) {
+					for (const key of lset) {
+						if (this.#data.has(key)) {
+							result.add(key);
+						}
+					}
+				}
+				continue;
+			}
+
 			for (const [lkey, lset] of idx) {
 				let match = false;
 
 				if (fn) {
 					match = value(lkey, idxName);
-				} else if (rgex) {
+				} else {
 					value.lastIndex = INT_0;
 					match = value.test(Array.isArray(lkey) ? lkey.join(STRING_COMMA) : lkey);
-				} else {
-					match = lkey === value;
 				}
 
 				if (match) {

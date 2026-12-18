@@ -19,6 +19,12 @@ describe("Searching and Filtering", () => {
 			assert.strictEqual(results[0].name, "John");
 		});
 
+		it("should return empty array for exact value not present in index", async () => {
+			const results = await store.search("Nonexistent", "name");
+			assert.strictEqual(results.length, 0);
+			assert.ok(Array.isArray(results));
+		});
+
 		it("should search in specific index", async () => {
 			const results = await store.search("John", "name");
 			assert.strictEqual(results.length, 1);
