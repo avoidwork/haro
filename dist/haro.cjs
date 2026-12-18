@@ -3,7 +3,7 @@
  *
  * @copyright 2026 Jason Mulligan <jason.mulligan@avoidwork.com>
  * @license BSD-3-Clause
- * @version 17.0.4
+ * @version 17.0.5
  */
 'use strict';
 
@@ -90,8 +90,14 @@ class ValueMatcher {
 	 * @returns {boolean} Whether value matches predicate
 	 */
 	static match(val, pred) {
-		if (pred instanceof RegExp) return pred.test(val);
-		if (val instanceof RegExp) return val.test(pred);
+		if (pred instanceof RegExp) {
+			pred.lastIndex = INT_0;
+			return pred.test(val);
+		}
+		if (val instanceof RegExp) {
+			val.lastIndex = INT_0;
+			return val.test(pred);
+		}
 		return val === pred;
 	}
 }
@@ -127,9 +133,9 @@ class PredicateStrategy {
 	 * @returns {boolean} Whether record matches all predicate fields
 	 */
 	matches(record, predicate, getNestedValue) {
-		return Object.keys(predicate).every((key) => {
-			return this.#matchField(record, key, predicate[key], getNestedValue);
-		});
+		const keys = Object.keys(predicate);
+		const fn = (key) => this.#matchField(record, key, predicate[key], getNestedValue);
+		return this.op === STRING_DOUBLE_AND ? keys.every(fn) : keys.some(fn);
 	}
 
 	/**
@@ -793,6 +799,7 @@ class Haro {
 		} else if (type === STRING_RECORDS) {
 			this.#indexes.clear();
 			this.#data = new Map(data);
+			this.reindex();
 		} else {
 			throw new Error(STRING_INVALID_TYPE);
 		}
@@ -811,8 +818,12 @@ class Haro {
 	 */
 	reindex(index) {
 		const indices = index ? (Array.isArray(index) ? index : [index]) : this.#index;
-		if (index && this.#index.includes(index) === false) {
-			this.#index.push(index);
+		if (index) {
+			for (const field of indices) {
+				if (this.#index.includes(field) === false) {
+					this.#index.push(field);
+				}
+			}
 		}
 		const indicesLen = indices.length;
 		for (let i = 0; i < indicesLen; i++) {
@@ -865,15 +876,26 @@ class Haro {
 			const idx = this.#indexes.get(idxName);
 			if (!idx) continue;
 
+			if (!fn && !rgex) {
+				const lset = idx.get(value);
+				if (lset) {
+					for (const key of lset) {
+						if (this.#data.has(key)) {
+							result.add(key);
+						}
+					}
+				}
+				continue;
+			}
+
 			for (const [lkey, lset] of idx) {
 				let match = false;
 
 				if (fn) {
 					match = value(lkey, idxName);
-				} else if (rgex) {
-					match = value.test(Array.isArray(lkey) ? lkey.join(STRING_COMMA) : lkey);
 				} else {
-					match = lkey === value;
+					value.lastIndex = INT_0;
+					match = value.test(Array.isArray(lkey) ? lkey.join(STRING_COMMA) : lkey);
 				}
 
 				if (match) {
@@ -1123,6 +1145,7 @@ class Haro {
 					}
 				} else if (pred instanceof RegExp) {
 					for (const [indexKey, keySet] of idx) {
+						pred.lastIndex = INT_0;
 						if (pred.test(indexKey)) {
 							for (const k of keySet) {
 								matchingKeys.add(k);
@@ -1134,6 +1157,7 @@ class Haro {
 					// Also check for RegExp keys that match the predicate
 					for (const [indexKey, keySet] of idx) {
 						if (indexKey instanceof RegExp) {
+							indexKey.lastIndex = INT_0;
 							if (indexKey.test(pred)) {
 								for (const k of keySet) {
 									matchingKeys.add(k);
@@ -1149,9 +1173,12 @@ class Haro {
 				if (first) {
 					candidateKeys = matchingKeys;
 					first = false;
-				} else {
+				} else if (op === STRING_DOUBLE_AND) {
 					// AND operation across different fields
 					candidateKeys = new Set([...candidateKeys].filter((k) => matchingKeys.has(k)));
+				} else {
+					// OR operation across different fields
+					candidateKeys = new Set([...candidateKeys, ...matchingKeys]);
 				}
 			}
 			// Filter candidates with full predicate logic
