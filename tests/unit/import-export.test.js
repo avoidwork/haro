@@ -67,6 +67,39 @@ describe("Data Import/Export", () => {
 			assert.strictEqual(dumped.length, 1);
 		});
 
+		it("should rebuild indexes after overriding records so find() works", () => {
+			const indexedStore = new Haro({ index: ["name"] });
+			indexedStore.set("x", { id: "x", name: "Zed" });
+			indexedStore.override([["y", { id: "y", name: "Yak" }]], "records");
+
+			const results = indexedStore.find({ name: "Yak" });
+
+			assert.strictEqual(results.length, 1);
+			assert.strictEqual(results[0].name, "Yak");
+		});
+
+		it("should rebuild indexes after overriding records so where() works", async () => {
+			const indexedStore = new Haro({ index: ["name"] });
+			indexedStore.set("x", { id: "x", name: "Zed" });
+			indexedStore.override([["y", { id: "y", name: "Yak" }]], "records");
+
+			const results = await indexedStore.where({ name: "Yak" });
+
+			assert.strictEqual(results.length, 1);
+			assert.strictEqual(results[0].name, "Yak");
+		});
+
+		it("should rebuild indexes after overriding records so search() works", async () => {
+			const indexedStore = new Haro({ index: ["name"] });
+			indexedStore.set("x", { id: "x", name: "Zed" });
+			indexedStore.override([["y", { id: "y", name: "Yak" }]], "records");
+
+			const results = await indexedStore.search("Yak", "name");
+
+			assert.strictEqual(results.length, 1);
+			assert.strictEqual(results[0].name, "Yak");
+		});
+
 		it("should throw error for invalid type", () => {
 			assert.throws(() => {
 				store.override([], "invalid");
