@@ -121,5 +121,45 @@ describe("Indexing", () => {
 			assert.strictEqual(results.length, 1);
 			assert.strictEqual(indexedStore.index.includes("email"), true);
 		});
+
+		it("should spread array of fields into the index config", () => {
+			const store = new Haro({ index: ["name"] });
+			store.set("1", { name: "a", role: "admin" });
+
+			store.reindex(["name", "role"]);
+
+			assert.deepStrictEqual(store.index, ["name", "role"]);
+		});
+
+		it("should not duplicate existing fields when reindexing an array", () => {
+			const store = new Haro({ index: ["name"] });
+			store.set("1", { name: "a", role: "admin" });
+
+			store.reindex(["name", "role", "name"]);
+
+			assert.deepStrictEqual(store.index, ["name", "role"]);
+		});
+
+		it("should add a single string field to the index config", () => {
+			const store = new Haro({ index: ["name"] });
+			store.set("1", { name: "a", email: "a@example.com" });
+
+			store.reindex("email");
+
+			assert.deepStrictEqual(store.index, ["name", "email"]);
+		});
+
+		it("should rebuild all indexes when called with no argument", () => {
+			const store = new Haro({ index: ["name"] });
+			store.set("1", { name: "a" });
+			store.clear();
+
+			store.reindex();
+			store.set("1", { name: "a" });
+
+			const results = store.find({ name: "a" });
+			assert.strictEqual(results.length, 1);
+			assert.deepStrictEqual(store.index, ["name"]);
+		});
 	});
 });

@@ -696,8 +696,12 @@ export class Haro {
 	 */
 	reindex(index) {
 		const indices = index ? (Array.isArray(index) ? index : [index]) : this.#index;
-		if (index && this.#index.includes(index) === false) {
-			this.#index.push(index);
+		if (index) {
+			for (const field of indices) {
+				if (this.#index.includes(field) === false) {
+					this.#index.push(field);
+				}
+			}
 		}
 		const indicesLen = indices.length;
 		for (let i = 0; i < indicesLen; i++) {
