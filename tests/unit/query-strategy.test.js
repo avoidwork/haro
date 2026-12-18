@@ -25,6 +25,20 @@ describe("ValueMatcher", () => {
 		assert.strictEqual(ValueMatcher.match(/xyz/, "hello"), false);
 	});
 
+	it("should match all values with global-flag RegExp predicate", () => {
+		const regex = /run/g;
+		assert.strictEqual(ValueMatcher.match("running", regex), true);
+		assert.strictEqual(ValueMatcher.match("runner", regex), true);
+		assert.strictEqual(ValueMatcher.match("run", regex), true);
+	});
+
+	it("should match all values with global-flag RegExp value", () => {
+		const regex = /run/g;
+		assert.strictEqual(ValueMatcher.match(regex, "running"), true);
+		assert.strictEqual(ValueMatcher.match(regex, "runner"), true);
+		assert.strictEqual(ValueMatcher.match(regex, "run"), true);
+	});
+
 	it("should handle undefined values", () => {
 		assert.strictEqual(ValueMatcher.match(undefined, undefined), true);
 		assert.strictEqual(ValueMatcher.match(undefined, null), false);

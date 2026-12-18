@@ -34,6 +34,28 @@ describe("Searching and Filtering", () => {
 			assert.strictEqual(results.length, 2);
 		});
 
+		it("should return all matching records for global-flag RegExp", async () => {
+			const testStore = new Haro({ index: ["name"] });
+			testStore.set("1", { id: "1", name: "running" });
+			testStore.set("2", { id: "2", name: "runner" });
+			testStore.set("3", { id: "3", name: "run" });
+
+			const results = await testStore.search(/run/g, "name");
+
+			assert.strictEqual(results.length, 3);
+		});
+
+		it("should return all matching records for non-global RegExp (no regression)", async () => {
+			const testStore = new Haro({ index: ["name"] });
+			testStore.set("1", { id: "1", name: "running" });
+			testStore.set("2", { id: "2", name: "runner" });
+			testStore.set("3", { id: "3", name: "run" });
+
+			const results = await testStore.search(/run/, "name");
+
+			assert.strictEqual(results.length, 3);
+		});
+
 		it("should search with function", async () => {
 			const results = await store.search((value) => value.includes("o"), "name");
 			assert.strictEqual(results.length, 2);
@@ -184,6 +206,17 @@ describe("Searching and Filtering", () => {
 		it("should filter with regex predicate", async () => {
 			const results = await store.where({ name: /^J/ });
 			assert.strictEqual(results.length, 2);
+		});
+
+		it("should return all matching records for global-flag RegExp in where()", async () => {
+			const testStore = new Haro({ index: ["name"] });
+			testStore.set("1", { id: "1", name: "running" });
+			testStore.set("2", { id: "2", name: "runner" });
+			testStore.set("3", { id: "3", name: "run" });
+
+			const results = await testStore.where({ name: /run/g });
+
+			assert.strictEqual(results.length, 3);
 		});
 
 		it("should return empty array for non-indexed fields", async () => {
