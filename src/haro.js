@@ -18,6 +18,7 @@ import {
 	STRING_COMMA,
 	STRING_CONSTRUCTOR,
 	STRING_DOT,
+	STRING_DOUBLE_AND,
 	STRING_EMPTY,
 	STRING_ERROR_BATCH_DELETEMANY,
 	STRING_ERROR_BATCH_SETMANY,
@@ -1033,9 +1034,12 @@ export class Haro {
 				if (first) {
 					candidateKeys = matchingKeys;
 					first = false;
-				} else {
+				} else if (op === STRING_DOUBLE_AND) {
 					// AND operation across different fields
 					candidateKeys = new Set([...candidateKeys].filter((k) => matchingKeys.has(k)));
+				} else {
+					// OR operation across different fields
+					candidateKeys = new Set([...candidateKeys, ...matchingKeys]);
 				}
 			}
 			// Filter candidates with full predicate logic

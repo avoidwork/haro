@@ -49,9 +49,9 @@ export class PredicateStrategy {
 	 * @returns {boolean} Whether record matches all predicate fields
 	 */
 	matches(record, predicate, getNestedValue) {
-		return Object.keys(predicate).every((key) => {
-			return this.#matchField(record, key, predicate[key], getNestedValue);
-		});
+		const keys = Object.keys(predicate);
+		const fn = (key) => this.#matchField(record, key, predicate[key], getNestedValue);
+		return this.op === STRING_DOUBLE_AND ? keys.every(fn) : keys.some(fn);
 	}
 
 	/**

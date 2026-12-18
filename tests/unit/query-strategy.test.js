@@ -57,9 +57,18 @@ describe("PredicateStrategy", () => {
 			);
 		});
 
-		it("should match all fields in AND across fields (OR within)", () => {
+		it("should match any field in OR across fields", () => {
 			const record = { name: "John", role: "admin" };
 			const predicate = { name: "John", role: "guest" };
+			assert.strictEqual(
+				strategy.matches(record, predicate, (r, k) => r[k]),
+				true,
+			);
+		});
+
+		it("should return false when no field matches in OR across fields", () => {
+			const record = { name: "John", role: "admin" };
+			const predicate = { name: "Jane", role: "guest" };
 			assert.strictEqual(
 				strategy.matches(record, predicate, (r, k) => r[k]),
 				false,
@@ -201,6 +210,13 @@ describe("PredicateStrategy integration with Haro", () => {
 		assert.strictEqual(results.length, 2);
 		assert.ok(results.some((r) => r.name === "John"));
 		assert.ok(results.some((r) => r.name === "Bob"));
+	});
+
+	it("should union across fields with where() OR operator", async () => {
+		const results = await store.where({ name: "John", role: "guest" }, "||");
+		assert.strictEqual(results.length, 2);
+		assert.ok(results.some((r) => r.name === "John"));
+		assert.ok(results.some((r) => r.name === "Jane"));
 	});
 
 	it("should work with where() AND operator", async () => {
