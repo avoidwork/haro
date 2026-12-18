@@ -678,6 +678,7 @@ export class Haro {
 		} else if (type === STRING_RECORDS) {
 			this.#indexes.clear();
 			this.#data = new Map(data);
+			this.reindex();
 		} else {
 			throw new Error(STRING_INVALID_TYPE);
 		}
