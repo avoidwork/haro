@@ -1,4 +1,4 @@
-import { STRING_DOUBLE_AND } from "./constants.js";
+import { INT_0, STRING_DOUBLE_AND } from "./constants.js";
 
 /**
  * Low-level value matcher for predicate matching.
@@ -12,8 +12,14 @@ export class ValueMatcher {
 	 * @returns {boolean} Whether value matches predicate
 	 */
 	static match(val, pred) {
-		if (pred instanceof RegExp) return pred.test(val);
-		if (val instanceof RegExp) return val.test(pred);
+		if (pred instanceof RegExp) {
+			pred.lastIndex = INT_0;
+			return pred.test(val);
+		}
+		if (val instanceof RegExp) {
+			val.lastIndex = INT_0;
+			return val.test(pred);
+		}
 		return val === pred;
 	}
 }

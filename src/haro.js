@@ -756,6 +756,7 @@ export class Haro {
 				if (fn) {
 					match = value(lkey, idxName);
 				} else if (rgex) {
+					value.lastIndex = INT_0;
 					match = value.test(Array.isArray(lkey) ? lkey.join(STRING_COMMA) : lkey);
 				} else {
 					match = lkey === value;
@@ -1008,6 +1009,7 @@ export class Haro {
 					}
 				} else if (pred instanceof RegExp) {
 					for (const [indexKey, keySet] of idx) {
+						pred.lastIndex = INT_0;
 						if (pred.test(indexKey)) {
 							for (const k of keySet) {
 								matchingKeys.add(k);
@@ -1019,6 +1021,7 @@ export class Haro {
 					// Also check for RegExp keys that match the predicate
 					for (const [indexKey, keySet] of idx) {
 						if (indexKey instanceof RegExp) {
+							indexKey.lastIndex = INT_0;
 							if (indexKey.test(pred)) {
 								for (const k of keySet) {
 									matchingKeys.add(k);
