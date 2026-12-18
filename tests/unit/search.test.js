@@ -228,6 +228,31 @@ describe("Searching and Filtering", () => {
 				assert.ok(results.every((r) => r.category === "bug" && r.status === "open"));
 			});
 
+			it("should union across indexed fields with OR operator", async () => {
+				const orStore = new Haro({ index: ["name", "role"] });
+				orStore.set("a", { id: "a", name: "Alice", role: "admin" });
+				orStore.set("b", { id: "b", name: "Bob", role: "user" });
+				orStore.set("c", { id: "c", name: "Carol", role: "admin" });
+
+				const results = await orStore.where({ name: "Alice", role: "admin" }, "||");
+
+				assert.strictEqual(results.length, 2);
+				assert.ok(results.some((r) => r.id === "a"));
+				assert.ok(results.some((r) => r.id === "c"));
+			});
+
+			it("should intersect across indexed fields with AND operator", async () => {
+				const andStore = new Haro({ index: ["name", "role"] });
+				andStore.set("a", { id: "a", name: "Alice", role: "admin" });
+				andStore.set("b", { id: "b", name: "Bob", role: "user" });
+				andStore.set("c", { id: "c", name: "Carol", role: "admin" });
+
+				const results = await andStore.where({ name: "Alice", role: "admin" }, "&&");
+
+				assert.strictEqual(results.length, 1);
+				assert.strictEqual(results[0].id, "a");
+			});
+
 			it("should handle array predicates in indexed query", async () => {
 				const arrayStore = new Haro({
 					index: ["category", "tags"],
@@ -267,6 +292,31 @@ describe("Searching and Filtering", () => {
 				);
 
 				assert.equal(results.length, 0, "Should return empty array when no matches");
+			});
+
+			it("should union across unindexed fields with OR operator", async () => {
+				const scanStore = new Haro();
+				scanStore.set("a", { id: "a", name: "Alice", role: "admin" });
+				scanStore.set("b", { id: "b", name: "Bob", role: "user" });
+				scanStore.set("c", { id: "c", name: "Carol", role: "admin" });
+
+				const results = await scanStore.where({ name: "Alice", role: "admin" }, "||");
+
+				assert.strictEqual(results.length, 2);
+				assert.ok(results.some((r) => r.id === "a"));
+				assert.ok(results.some((r) => r.id === "c"));
+			});
+
+			it("should intersect across unindexed fields with AND operator", async () => {
+				const scanStore = new Haro();
+				scanStore.set("a", { id: "a", name: "Alice", role: "admin" });
+				scanStore.set("b", { id: "b", name: "Bob", role: "user" });
+				scanStore.set("c", { id: "c", name: "Carol", role: "admin" });
+
+				const results = await scanStore.where({ name: "Alice", role: "admin" }, "&&");
+
+				assert.strictEqual(results.length, 1);
+				assert.strictEqual(results[0].id, "a");
 			});
 
 			it("should trigger true fallback to full scan", async () => {
