@@ -3,7 +3,7 @@
  *
  * @copyright 2026 Jason Mulligan <jason.mulligan@avoidwork.com>
  * @license BSD-3-Clause
- * @version 17.0.3
+ * @version 17.0.4
  */
 'use strict';
 
@@ -407,7 +407,7 @@ class Haro {
 			this.#deleteIndex(key, og);
 		}
 		this.#data.delete(key);
-		if (this.#versioning && !this.#inBatch) {
+		if (this.#versioning) {
 			this.#versions.delete(key);
 		}
 		this.#invalidateCache();
@@ -917,7 +917,7 @@ class Haro {
 		);
 		let x = { ...safeData, [this.#key]: key };
 		if (!this.#data.has(key)) {
-			if (this.#versioning && !this.#inBatch) {
+			if (this.#versioning) {
 				this.#versions.set(key, new Set());
 			}
 		} else {
