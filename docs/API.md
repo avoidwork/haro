@@ -10,9 +10,9 @@ Haro is an immutable DataStore with indexing, versioning, and batch operations. 
   - [Constructor](#constructorconfig)
   - [Properties](#properties)
 - [Core Methods](#core-methods)
-  - [set()](#setkey-data-batch-override)
+  - [set()](#setkey-data-override)
   - [get()](#getkey)
-  - [delete()](#deletekey-batch)
+  - [delete()](#deletekey)
   - [has()](#haskey)
   - [clear()](#clear)
 - [Query Methods](#query-methods)
@@ -51,6 +51,15 @@ Haro is an immutable DataStore with indexing, versioning, and batch operations. 
 - [Properties](#properties)
   - [registry](#registry)
   - [size](#size)
+  - [id](#id)
+  - [key](#key)
+  - [index](#index)
+  - [delimiter](#delimiter)
+  - [immutable](#immutable)
+  - [versioning](#versioning)
+  - [warnOnFullScan](#warnonfullscan)
+  - [versions](#versions)
+  - [isBatching](#isbatching)
 - [Factory Function](#factory-function)
   - [haro()](#harodata-config)
 - [Query Strategy](#query-strategy)
@@ -108,14 +117,13 @@ const store = new Haro({
 
 ## Core Methods
 
-### set(key, data, batch, override)
+### set(key, data, override)
 
 Sets or updates a record with automatic indexing.
 
 **Parameters:**
 - `key` (string|null): Record key, or null for auto-generate
 - `data` (Object): Record data
-- `batch` (boolean): Batch operation flag (default: `false`)
 - `override` (boolean): Override instead of merge (default: `false`)
 
 **Returns:** Object - Stored record
@@ -146,13 +154,12 @@ store.get('user123');
 
 ---
 
-### delete(key, batch)
+### delete(key)
 
 Deletes a record and removes it from all indexes.
 
 **Parameters:**
 - `key` (string): Key to delete
-- `batch` (boolean): Batch operation flag (default: `false`)
 
 **Throws:** Error if key not found
 
@@ -542,23 +549,6 @@ Extracts index values for a field from a source object, handling both composite 
 
 ---
 
-### #getIndexValues(field, source)
-
-Extracts index values for a field from a source object, handling both composite indexes and scalar/array fields. Centralizes the logic formerly duplicated in `#setIndex()` and `#deleteIndex()`.
-
-**Parameters:**
-- `field` (string): Field name or composite index path
-- `source` (Object): Source object
-
-**Returns:** Array - Array of index values
-
-**Example:**
-```javascript
-// Internal - used by #setIndex(), #deleteIndex()
-```
-
----
-
 ## Index Management
 
 ### reindex(index)
@@ -670,6 +660,83 @@ Number of records in the store (read-only).
 ```javascript
 console.log(store.size);
 ```
+
+---
+
+### id
+
+Unique instance identifier (read-only). Auto-generated UUID unless provided via the `id` config option.
+
+**Type:** string
+
+---
+
+### key
+
+Primary key field name (read-only).
+
+**Type:** string
+
+---
+
+### index
+
+Array of indexed field names (read-only). Returns a copy, so mutating it does not affect the store.
+
+**Type:** string[]
+
+---
+
+### delimiter
+
+Delimiter used for composite indexes (read-only).
+
+**Type:** string
+
+---
+
+### immutable
+
+Whether immutable mode is enabled (read-only).
+
+**Type:** boolean
+
+---
+
+### versioning
+
+Whether versioning is enabled (read-only).
+
+**Type:** boolean
+
+---
+
+### warnOnFullScan
+
+Whether `where()` warns on full table scans (read-only).
+
+**Type:** boolean
+
+---
+
+### versions
+
+Map of version histories by record key, populated when `versioning` is enabled. Each value is a `Set` of frozen snapshots of prior record states. Managed by the store; treat as read-only.
+
+**Type:** Map<string, Set<Object>>
+
+**Example:**
+```javascript
+console.log(store.versions.get('api.timeout'));
+```
+
+---
+
+### isBatching
+
+Whether a batch operation (`setMany()`/`deleteMany()`) is currently in progress (read-only).
+
+**Type:** boolean
 
 ---
 

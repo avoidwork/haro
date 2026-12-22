@@ -208,7 +208,7 @@ Haro uses private helper methods to centralize cross-cutting concerns. These are
 - `#getIndexValues(field, source)` - Extracts index values for a field from a source object, handling both composite indexes and scalar/array fields. Centralizes the deduplicated logic formerly in `#setIndex()` and `#deleteIndex()`.
 - `#getNestedValue(obj, path)` - Retrieves nested values using dot notation (e.g., `user.profile.city`). Used by indexing, querying, and predicate matching.
 - `#sortKeys(a, b)` - Type-aware comparator: strings use `localeCompare`, numbers use subtraction, mixed types coerced to string. Used by `find()`, `sortBy()`, and index key generation.
-- `#merge(a, b)` - Deep merges values, skipping prototype pollution keys (`__proto__`, `constructor`, `prototype`). Used internally by `set()`. The `override` parameter has been removed.
+- `#merge(a, b)` - Deep merges values, skipping prototype pollution keys (`__proto__`, `constructor`, `prototype`). Used internally by `set()` when updating an existing key and the `override` argument is `false`; when `override` is `true`, `set()` replaces the record instead of merging.
 - `#invalidateCache()` - Clears cache if enabled and not in batch mode (`#inBatch`). Called by write operations and lazy re-creation after `clear()`.
 - `#getCacheKey(domain, ...args)` - Generates SHA-256 hash cache key from arguments for `search()` and `where()`.
 - `#clone(arg)` - Deep clones values via `structuredClone` or JSON fallback. Used by `forEach()` to ensure non-mutable callback data and version snapshots.
@@ -328,23 +328,25 @@ For data `{name: 'John', dept: 'IT'}` with composite index `name|dept`:
 
 Generated key: `'John|IT'`
 
-For array data `{name: ['John', 'Jane'], dept: 'IT'}` with composite index `name|dept`:
-
-Generated keys: `['John|IT', 'Jane|IT']`
-
 For nested data `{user: {email: 'john@example.com', profile: {dept: 'IT'}}}` with composite index `user.email|user.profile.dept`:
 
 Generated keys: `['john@example.com|IT']`
+
+> **Note:** Array-valued fields are NOT expanded inside composite indexes. The composite key builder reads each field via nested-value lookup, which returns the array as-is rather than one key per element. A record `{name: ['John', 'Jane'], dept: 'IT'}` with index `name|dept` therefore produces no usable composite key, and `find({name: 'John', dept: 'IT'})` returns `[]`. Array expansion applies only to single-field indexes.
 
 ### Set Theory Operations
 
 Haro's `find()` and `where()` methods use set operations for query optimization, including support for nested paths:
 
-**Find operation (AND logic across fields):**
+**Find operation (single composite index):**
+
+`find()` resolves the where-keys into one composite index key and looks it up. It does NOT intersect separate single-field indexes. The AND semantics below hold only when a composite index covering all the fields exists:
 
 ```math
-\text{find}(\{a: v_a, b: v_b\}) = \bigcap_{k \in \{a,b\}} \text{Index}(k = v_k)
+\text{find}(\{a: v_a, b: v_b\}) = \text{Index}(a|b = v_a + \text{delimiter} + v_b)
 ```
+
+> **Gotcha:** With only separate indexes on `a` and `b` (no `a|b` composite), `find({a: v_a, b: v_b})` returns `[]` even when a record matches both. Use `where()` instead, which falls back to predicate matching across separate indexes.
 
 **Where operation with OR logic (union of indexes):**
 
@@ -365,10 +367,10 @@ Haro's `find()` and `where()` methods use set operations for query optimization,
 **Nested path example:**
 
 ```math
-\text{find}(\{\text{user.email}: v_e, \text{user.profile.dept}: v_d\}) = \bigcap_{k \in \{e,d\}} \text{Index}(k = v_k)
+\text{find}(\{\text{user.email}: v_e, \text{user.profile.dept}: v_d\}) = \text{Index}(\text{user.email}|\text{user.profile.dept} = v_e + \text{delimiter} + v_d)
 ```
 
-> Example: Records with user.email='john@example.com' ∩ Records with user.profile.dept='IT'
+> Example: requires a composite index on `user.email|user.profile.dept`; records with user.email='john@example.com' AND user.profile.dept='IT'
 
 ### Cache Key Generation
 
@@ -446,25 +448,25 @@ This protection operates at the `set()` level (via spreading only safe keys into
 
 #### Regular Expression Denial of Service (ReDoS) Defense
 
-The `search()` method validates RegExp patterns before execution. Regular expressions with a source pattern longer than 256 characters are rejected with an error:
+The `search()` method applies a crude length guard before execution. Regular expressions whose `source` string exceeds 256 characters are rejected with an error:
 
 ```javascript
 // Safe - normal patterns
 await store.search(/^admin.*/, 'role');    // works
 await store.search(/[a-z]*/, 'name');      // works
 
-// Rejected - potential ReDoS vector
-await store.search(/a{200}/, 'field');     // throws Error
+// Rejected - source string longer than 256 characters
+await store.search(new RegExp('a'.repeat(300)), 'field');  // throws Error
 ```
 
-The threshold of 256 characters balances security with practical use cases (complex search patterns should use indexed queries, not regex).
+> **Limitation:** This is a length check on the pattern's source text, not a ReDoS analysis. A short but pathological pattern such as `/a{200}/` (source length 6) passes the guard and is executed. The 256-character threshold only blocks very long patterns; it does not detect catastrophic backtracking. For untrusted input, validate or sanitize patterns before passing them to `search()`.
 
 #### Attack Surface Summary
 
 | Threat | Mitigation | Location |
 |--------|-----------|----------|
 | Prototype pollution | Filter `__proto__`, `constructor`, `prototype` | `set()`, `#merge()` |
-| ReDoS (regex injection) | Limit RegExp source length to 256 chars | `search()` |
+| ReDoS (regex injection) | Limit RegExp source length to 256 chars (length check only, not backtracking analysis) | `search()` |
 | Cache mutation | Deep clone on read, freeze in immutable mode | `#fromCache()` |
 
 ## Operations
