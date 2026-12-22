@@ -115,7 +115,7 @@ const store = new Haro({
   immutable: true
 });
 
-const users = new Haro([
+const users = haro([
   { name: 'Alice', email: 'alice@company.com', department: 'Engineering' },
   { name: 'Bob', email: 'bob@company.com', department: 'Sales' }
 ], {
@@ -257,7 +257,7 @@ const user = users.find({ email: 'alice@example.com' });
 import { haro } from 'haro';
 
 const products = haro(null, {
-  index: ['category', 'brand', 'price', 'category|brand']
+  index: ['name', 'category', 'brand', 'price', 'category|brand']
 });
 
 products.setMany([
@@ -275,8 +275,8 @@ const appleProducts = products.where({
   brand: 'Apple' 
 }, '&&');
 
-// Search with regex
-const searchResults = products.search(/^Laptop$/, 'name');
+// Search with regex (async)
+const searchResults = await products.search(/^Laptop$/, 'name');
 
 // Filter with custom logic
 const affordable = products.filter(p => p.price < 500);
@@ -432,18 +432,18 @@ For complete API documentation with all methods and examples, see [API.md](https
 
 ### Common Issues
 
-#### "Cannot read property 'length' of undefined"
+#### Empty results from `find()` or `where()`
 
-**Cause**: Passing invalid data to `find()` or `where()`.
+**Cause**: Querying fields that are not indexed, or passing a non-object argument.
 
-**Solution**: Ensure query objects have valid field names that exist in your index.
+**Solution**: Ensure the queried fields exist in your index configuration, and pass a valid object. Note that `find()` with multiple fields requires a composite index covering all of them — with only separate indexes it returns `[]` (use `where()` instead, which falls back to predicate matching).
 
 ```javascript
-// ❌ Wrong
-store.find(undefined);
+// ❌ Returns [] — no composite index, and find() does not intersect separate indexes
+store.find({ name: 'Alice', department: 'Engineering' });
 
-// ✅ Correct
-store.find({ name: 'Alice' });
+// ✅ Correct — use where() for multi-field queries across separate indexes
+const results = await store.where({ name: 'Alice', department: 'Engineering' });
 ```
 
 #### Performance degradation with large datasets
