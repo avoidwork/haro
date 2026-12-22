@@ -1,4 +1,4 @@
-# Haro Technical Documentation
+# Haro Architecture
 
 ## Overview
 
