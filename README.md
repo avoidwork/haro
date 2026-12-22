@@ -394,25 +394,27 @@ store.clearCache();
 
 | Feature | Haro | Map | Object | lowdb | LokiJS |
 |---------|------|-----|--------|-------|--------|
-| **Indexing** | ✅ Multi-field | ❌ | ❌ | ⚠️ Limited | ✅ |
-| **Versioning** | ✅ Built-in | ❌ | ❌ | ❌ | ⚠️ Plugins |
-| **Immutable Mode** | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **Advanced Queries** | ✅ find/where/search | ❌ | ❌ | ⚠️ Basic | ✅ |
-| **Batch Operations** | ✅ setMany/deleteMany | ❌ | ❌ | ⚠️ Manual | ✅ |
-| **Persistence** | ❌ In-memory | ❌ | ❌ | ✅ JSON/Local | ✅ |
-| **Performance (1k records)** | ⚡ Fast | ⚡ Fastest | ⚡ Fast | 🐌 Slower | ⚡ Fast |
-| **Memory Overhead** | Medium | Low | Low | Medium | High |
+| **Indexing** | ✅ Multi-field | ❌ | ❌ | ❌ | ✅ |
+| **Versioning** | ✅ Built-in | ❌ | ❌ | ❌ | ❌ |
+| **Immutable Mode** | ✅ | ❌ | ❌ | ⚠️ Read-only proxies | ❌ |
+| **Advanced Queries** | ✅ find/where/search | ❌ | ❌ | ❌ No query API | ✅ find/where/chain |
+| **Batch Operations** | ✅ setMany/deleteMany | ❌ | ❌ | ⚠️ db.update() patch | ✅ |
+| **Persistence** | ❌ In-memory | ❌ | ❌ | ✅ JSONL file | ✅ fs/localStorage/adapters |
+| **Performance (1k records)** | ⚡ Fast | ⚡ Fastest | ⚡ Fast | ⚡ Fast | ⚡ Fast |
+| **Memory Overhead** | Medium | Low | Low | Low | High |
 | **TypeScript Support** | ✅ | ✅ | ✅ | ✅ | ⚠️ Community |
-| **Bundle Size** | ~6KB gzipped | Native | Native | ~8KB | ~2.6MB |
+| **Bundle Size** | ~8.7KB gzipped | Native | Native | Source-only (no bundle) | ~22KB gzipped (104KB min) |
 | **Learning Curve** | Low | Low | Low | Low | Medium |
 
 **Legend**: ✅ Yes | ❌ No | ⚠️ Limited/Optional
+
+> Bundle sizes are measured from the published builds: Haro `dist/haro.js` gzipped (8.7KB), LokiJS `build/lokijs.min.js` gzipped (22KB; 104KB minified). lowdb v8 ships no prebuilt bundle — it is a source-only TypeScript package. The Performance and Memory Overhead rows are qualitative assessments, not measured benchmarks.
 
 ### When to Choose Each
 
 - **Map**: Simple key-value storage, maximum performance
 - **Object**: Basic data structures, JSON serialization
-- **lowdb**: Persistent JSON file storage, simple queries
+- **lowdb**: Persistent JSONL file storage with read-only proxies; query with plain JavaScript (no query API)
 - **LokiJS**: Complex queries, large datasets, in-memory database needs
 - **Haro**: Indexed queries, versioning, immutable data, moderate datasets
 
