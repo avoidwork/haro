@@ -576,31 +576,35 @@ Haro provides excellent performance for in-memory data operations:
 | Operation | Latency (avg) | Throughput (ops/s) |
 |-----------|---------------|-------------------|
 | **Basic Operations** |
-| set() 10000 records | 1507 ms | 747 ops/s |
-| get() 10000 records | 35 ms | 29015 ops/s |
-| has() 10000 keys | 2 ms | 495325 ops/s |
-| delete() 10000 records | 2353 ms | 432 ops/s |
+| set() 10000 records | 3.74 ms | 279 ops/s |
+| get() 10000 records | 0.20 ms | 10684 ops/s |
+| has() 10000 keys | 0.06 ms | 96496 ops/s |
+| delete() 10000 records | 4.09 ms | 247 ops/s |
 | **Search & Filter** |
-| find() by indexed field 10000 records | 98 ms | 10299 ops/s |
-| where() by indexed field 10000 records | 222 ms | 4516 ops/s |
-| search() in index 10000 records | 116 ms | 8716 ops/s |
-| filter() all records 10000 records | 115 ms | 8822 ops/s |
+| find() by indexed field 10000 records | 0.09 ms | 11316 ops/s |
+| where() by indexed field 10000 records | 0.17 ms | 5787 ops/s |
+| search() in index 10000 records | 0.11 ms | 9231 ops/s |
+| filter() all records 10000 records | 0.08 ms | 11984 ops/s |
 | **Index Operations** |
-| haro() with indexes 10000 records | 10842 ms | 94 ops/s |
-| find() with index 10000 records | 3996 ms | 267 ops/s |
-| reindex() single field 10000 records | 5739 ms | 182 ops/s |
+| haro() with indexes 10000 records | 12.54 ms | 80 ops/s |
+| find() with index 10000 records | 8.16 ms | 123 ops/s |
+| reindex() single field 10000 records | 9.19 ms | 109 ops/s |
 | **Utility Operations** |
-| toArray() 1000 iterations | 21 ms | 47750 ops/s |
-| entries() 1000 iterations | 92 ms | 10986 ops/s |
-| keys() 1000 iterations | 17 ms | 59043 ops/s |
-| values() 1000 iterations | 17 ms | 60553 ops/s |
+| toArray() 1000 iterations | 0.02 ms | 65035 ops/s |
+| entries() 1000 iterations | 0.06 ms | 16569 ops/s |
+| keys() 1000 iterations | 0.01 ms | 82813 ops/s |
+| values() 1000 iterations | 0.01 ms | 83255 ops/s |
 | **Pagination** |
-| limit() 10 10000 records | 15 ms | 69050 ops/s |
-| limit() 50 10000 records | 16 ms | 65516 ops/s |
-| limit() 100 10000 records | 17 ms | 61172 ops/s |
-| limit() with offset 10000 records | 16 ms | 65522 ops/s |
+| limit() 10 10000 records | 0.01 ms | 106653 ops/s |
+| limit() 50 10000 records | 0.01 ms | 92400 ops/s |
+| limit() 100 10000 records | 0.01 ms | 81788 ops/s |
+| limit() with offset 10000 records | 0.01 ms | 91888 ops/s |
 | **Persistence** |
-| dump() records 5000 records | 75 ms | 13583 ops/s |
+| dump() records 5000 records | 0.05 ms | 21808 ops/s |
+| dump() indexes 5000 records | 0.01 ms | 90427 ops/s |
+| override() records 5000 records | 0.25 ms | 4436 ops/s |
+
+*Measured with `node benchmarks/index.js` (tinybench, 500ms per task) on Node.js, averaged over 5 runs. Latency is the per-operation mean reported by tinybench.*
 
 See [`benchmarks/README.md`](https://github.com/avoidwork/haro/blob/master/benchmarks/README.md) for complete benchmark documentation and detailed results.
 
