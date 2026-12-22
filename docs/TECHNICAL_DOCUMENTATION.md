@@ -208,7 +208,7 @@ Haro uses private helper methods to centralize cross-cutting concerns. These are
 - `#getIndexValues(field, source)` - Extracts index values for a field from a source object, handling both composite indexes and scalar/array fields. Centralizes the deduplicated logic formerly in `#setIndex()` and `#deleteIndex()`.
 - `#getNestedValue(obj, path)` - Retrieves nested values using dot notation (e.g., `user.profile.city`). Used by indexing, querying, and predicate matching.
 - `#sortKeys(a, b)` - Type-aware comparator: strings use `localeCompare`, numbers use subtraction, mixed types coerced to string. Used by `find()`, `sortBy()`, and index key generation.
-- `#merge(a, b)` - Deep merges values, skipping prototype pollution keys (`__proto__`, `constructor`, `prototype`). Used internally by `set()`. The `override` parameter has been removed.
+- `#merge(a, b)` - Deep merges values, skipping prototype pollution keys (`__proto__`, `constructor`, `prototype`). Used internally by `set()` when updating an existing key and the `override` argument is `false`; when `override` is `true`, `set()` replaces the record instead of merging.
 - `#invalidateCache()` - Clears cache if enabled and not in batch mode (`#inBatch`). Called by write operations and lazy re-creation after `clear()`.
 - `#getCacheKey(domain, ...args)` - Generates SHA-256 hash cache key from arguments for `search()` and `where()`.
 - `#clone(arg)` - Deep clones values via `structuredClone` or JSON fallback. Used by `forEach()` to ensure non-mutable callback data and version snapshots.
