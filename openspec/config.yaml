@@ -1,0 +1,67 @@
+schema: spec-driven
+
+context: |
+  Project: haro — a fast, flexible in-memory DataStore for collections of
+  records with indexing, versioning, batch operations, and advanced querying.
+
+  Tech stack:
+  - JavaScript, ES Modules only; Node.js >= 19.0.0 (Web Crypto SHA-256)
+  - Single runtime dependency: tiny-lru (query result caching)
+  - Linting: oxlint; formatting: oxfmt (tabs, double quotes, semicolons)
+  - Testing: node:test + node:assert; build: rollup (ESM + CJS to dist/)
+
+  Source layout:
+  - src/haro.js — Haro class and haro() factory function
+  - src/query-strategy.js — PredicateStrategy / ValueMatcher for where()
+  - src/constants.js — all string/number constants and error messages
+
+  Domain:
+  - Map-like record store: set/get/delete/has/clear, batch setMany/deleteMany
+  - Indexing: single, composite (delimiter-joined, default "|"), nested
+    (dot notation), and array-valued fields; indexes maintained automatically
+  - Querying: find() (index-backed), where() (predicate, AND/OR ops),
+    search() (exact/RegExp/fn over indexes), filter/sort/sortBy/limit
+  - Options: cache, cacheSize, delimiter, id, immutable, index, key,
+    versioning, warnOnFullScan
+  - immutable mode freezes returned records; versioning tracks prior states
+    in the versions map; set() merges by default, replaces with override
+  - Security: prototype pollution keys (__proto__, constructor, prototype)
+    are filtered from set() data
+
+  Conventions:
+  - Conventional Commits (feat:, fix:, docs:, refactor:, test:, chore:)
+  - Feature branches; never commit to master directly; PRs target master
+  - JSDoc with @param/@returns/@throws/@example on all public methods
+  - All error messages centralized in src/constants.js
+  - 100% test coverage convention (node --test --experimental-test-coverage)
+  - Never rebase, never amend, never force push (see AGENTS.md §1.3)
+
+rules:
+  proposal:
+    - Keep proposals under 500 words
+    - Always state what is out of scope
+    - State which existing spec capability (if any) the change touches
+  specs:
+    - Every requirement MUST use "### Requirement: <name>" with at least one
+      SHALL/MUST statement
+    - Every requirement MUST have at least one "#### Scenario:" using
+      WHEN/THEN bullets
+    - Scenarios MUST use concrete, verifiable examples (actual method calls
+      and expected outputs), not abstract descriptions
+    - Verify every scenario against the real implementation before writing it;
+      never transcribe expected outputs from memory or from the README
+  design:
+    - Reference the affected files in src/ by path
+    - Note any interaction with the existing specs
+  tasks:
+    - Break tasks into chunks of max 2 hours
+    - Include a task to add/extend tests in tests/unit/ to keep 100% coverage
+    - Include a task to run `npm test` and `npm run build` before completion
+
+operations:
+  apply:
+    guidance:
+      - Keep test summaries concise
+  archive:
+    guidance:
+      - Summarize the archive outcome before finishing
