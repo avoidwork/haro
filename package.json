@@ -65,11 +65,11 @@
   },
   "devDependencies": {
     "auto-changelog": "^2.7.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "husky": "^9.1.7",
-    "oxfmt": "^0.83.0",
-    "oxlint": "^1.98.0",
-    "rollup": "^5.0.2",
-    "tinybench": "^6.2.5"
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "rollup": "^5.2.1",
+    "tinybench": "^6.2.6"
   }
 }
